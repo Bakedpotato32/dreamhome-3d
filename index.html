@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>DreamHome 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #87ceeb; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .glass {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
+
+    #top-bar {
+      position: fixed; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 20; gap: 8px;
+    }
+    .pill {
+      pointer-events: auto; display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 999px; font-weight: 700; font-size: 13px;
+    }
+    .badge-amber { color: #d97706; }
+    .badge-emerald { color: #059669; }
+
+    #toolbar {
+      display: flex; gap: 8px; pointer-events: auto; flex-wrap: wrap; justify-content: flex-end;
+    }
+    .icon-btn {
+      width: 42px; height: 42px; border-radius: 14px; border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn.active { background: #10b981; color: #ffffff; border-color: #34d399; }
+    .icon-btn svg { width: 20px; height: 20px; stroke-width: 2.2; }
+
+    #paint-panel {
+      position: fixed; top: 64px; right: 12px; padding: 12px; border-radius: 18px;
+      display: none; flex-direction: column; gap: 8px; z-index: 25;
+    }
+    #paint-panel.open { display: flex; }
+    .swatch-row { display: flex; gap: 8px; }
+    .swatch {
+      width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2); cursor: pointer;
+    }
+
+    #joystick-zone {
+      position: fixed; bottom: 22px; left: 22px; width: 124px; height: 124px;
+      border-radius: 50%; z-index: 20; display: flex; align-items: center; justify-content: center;
+    }
+    #joystick-knob {
+      width: 52px; height: 52px; border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      border: 3px solid #fff; box-shadow: 0 4px 14px rgba(14, 165, 233, 0.45);
+      transform: translate(0px, 0px);
+    }
+
+    #action-pad {
+      position: fixed; bottom: 24px; right: 20px; display: flex; gap: 10px;
+      align-items: flex-end; z-index: 20;
+    }
+    .act-btn {
+      width: 56px; height: 56px; border-radius: 50%; border: none;
+      font-weight: 800; font-size: 11px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2px; cursor: pointer;
+    }
+    .act-btn:active { transform: scale(0.9); }
+    .act-primary { background: linear-gradient(135deg, #f59e0b, #ec4899); color: #fff; }
+
+    #toast {
+      position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+      padding: 10px 18px; border-radius: 999px; font-weight: 700; font-size: 13px;
+      opacity: 0; pointer-events: none; transition: all 0.28s ease; z-index: 30;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    #crosshair {
+      position: fixed; top: 50%; left: 50%; width: 8px; height: 8px;
+      margin: -4px 0 0 -4px; border-radius: 50%;
+      background: rgba(255,255,255,0.85); border: 1.5px solid #0f172a;
+      pointer-events: none; z-index: 15; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="top-bar">
+    <div class="pill glass">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c.5 3.5 3 5.5 3 8.5a3 3 0 0 1-6 0C9 7.5 11.5 5.5 12 2z"/><path d="M5 17c0 2.2 3.1 4 7 4s7-1.8 7-4c0-1.1-.8-2-2-2H7c-1.2 0-2 .9-2 2z"/></svg>
+      <span id="diya-count" class="badge-amber">0 / 10 Diyas</span>
+      <span style="opacity:.3">|</span>
+      <span id="zone-label" class="badge-emerald">Verandah</span>
+    </div>
+
+    <div id="toolbar">
+      <button id="btn-cam" class="icon-btn glass" title="Camera Mode (3P / 1P / Drone)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <button id="btn-time" class="icon-btn glass" title="Day / Sunset / Night">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+      </button>
+      <button id="btn-paint" class="icon-btn glass" title="Paint Exterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.6 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.6 1.6-1.6H16c3.3 0 6-2.7 6-6 0-4.9-4.5-8.6-10-8.6z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="11.5" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/></svg>
+      </button>
+      <button id="btn-lights" class="icon-btn glass" title="Toggle House Lights">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div id="paint-panel" class="glass">
+    <div style="font-size:12px;font-weight:700;">Exterior Wall Paint</div>
+    <div class="swatch-row">
+      <div class="swatch" style="background:#f5efe6" data-color="#f5efe6"></div>
+      <div class="swatch" style="background:#e07a5f" data-color="#e07a5f"></div>
+      <div class="swatch" style="background:#bae6fd" data-color="#bae6fd"></div>
+      <div class="swatch" style="background:#bbf7d0" data-color="#bbf7d0"></div>
+      <div class="swatch" style="background:#fde68a" data-color="#fde68a"></div>
+    </div>
+  </div>
+
+  <div id="crosshair"></div>
+  <div id="toast" class="glass">Welcome to DreamHome 3D</div>
+
+  <div id="joystick-zone" class="glass">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <div id="action-pad">
+    <button id="btn-sprint" class="act-btn glass">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>RUN</span>
+    </button>
+    <button id="btn-interact" class="act-btn glass">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="15" cy="12" r="1.5"/></svg>
+      <span>DOOR</span>
+    </button>
+    <button id="btn-jump" class="act-btn act-primary">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+      <span>JUMP</span>
+    </button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
