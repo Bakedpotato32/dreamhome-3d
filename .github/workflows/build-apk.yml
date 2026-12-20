@@ -28,9 +28,10 @@ jobs:
           npm install
           npm run build
 
-      - name: Add Capacitor Android & Sync
+      - name: Add Capacitor Android & Lock Landscape
         run: |
           npx cap add android
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: Build Debug APK

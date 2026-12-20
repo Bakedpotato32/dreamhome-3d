@@ -13,18 +13,16 @@ function makeTex(w, h, drawFn, rx = 1, ry = 1) {
   return tex;
 }
 
-// Fine Stucco Plaster
-const stuccoTex = makeTex(256, 256, (ctx, w, h) => {
-  ctx.fillStyle = '#f3ede4';
+const stuccoTex = makeTex(128, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#f5f0e8';
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 3500; i++) {
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(60,45,30,0.04)';
+  for (let i = 0; i < 900; i++) {
+    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.08)' : 'rgba(60,45,30,0.05)';
     ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
 }, 4, 4);
 
-// Teak / WPC Wood Grain
-const teakTex = makeTex(256, 256, (ctx, w, h) => {
+const teakTex = makeTex(128, 128, (ctx, w, h) => {
   ctx.fillStyle = '#7c4a26';
   ctx.fillRect(0, 0, w, h);
   for (let y = 0; y < h; y += 3) {
@@ -33,41 +31,32 @@ const teakTex = makeTex(256, 256, (ctx, w, h) => {
   }
 }, 2, 2);
 
-// Vitrified Glossy Floor Tiles
-const tileTex = makeTex(256, 256, (ctx, w, h) => {
+const tileTex = makeTex(128, 128, (ctx, w, h) => {
   ctx.fillStyle = '#ece7df';
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#cfc7ba';
-  ctx.lineWidth = 3;
-  for (let i = 0; i <= w; i += 64) {
+  ctx.lineWidth = 2;
+  for (let i = 0; i <= w; i += 32) {
     ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke();
   }
 }, 5, 12);
 
-// Asphalt Street
-const roadTex = makeTex(256, 256, (ctx, w, h) => {
-  ctx.fillStyle = '#2b3340';
+const roadTex = makeTex(128, 128, (ctx, w, h) => {
+  ctx.fillStyle = '#334155';
   ctx.fillRect(0, 0, w, h);
-  for (let i = 0; i < 2000; i++) {
-    ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.08)';
-    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
-  }
   ctx.fillStyle = '#e2e8f0';
-  ctx.fillRect(0, h / 2 - 4, 96, 8);
+  ctx.fillRect(0, h / 2 - 2, 48, 4);
 }, 10, 1);
 
-// Interlocking Paver Concrete
-const paverTex = makeTex(256, 256, (ctx, w, h) => {
+const paverTex = makeTex(128, 128, (ctx, w, h) => {
   ctx.fillStyle = '#9ca3af';
   ctx.fillRect(0, 0, w, h);
   ctx.strokeStyle = '#6b7280';
-  ctx.lineWidth = 3;
-  for (let y = 0; y < h; y += 32) {
-    const offset = (y / 32) % 2 === 0 ? 0 : 32;
-    for (let x = -32; x < w; x += 64) {
-      ctx.strokeRect(x + offset, y, 64, 32);
-    }
+  ctx.lineWidth = 2;
+  for (let y = 0; y < h; y += 16) {
+    const offset = (y / 16) % 2 === 0 ? 0 : 16;
+    for (let x = -16; x < w; x += 32) ctx.strokeRect(x + offset, y, 32, 16);
   }
 }, 3, 2);
 
@@ -80,11 +69,12 @@ export const MAT = {
   floorTile: new THREE.MeshStandardMaterial({ map: tileTex, roughness: 0.25, metalness: 0.08 }),
   paver: new THREE.MeshStandardMaterial({ map: paverTex, roughness: 0.85 }),
   road: new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.9 }),
-  granite: new THREE.MeshStandardMaterial({ color: 0x181c24, roughness: 0.18, metalness: 0.25 }),
-  steelDark: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.8 }),
-  steelBrushed: new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.22, metalness: 0.92 }),
-  glass: new THREE.MeshPhysicalMaterial({
-    color: 0xdbeafe, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.1, reflectivity: 0.9
+  granite: new THREE.MeshStandardMaterial({ color: 0x181c24, roughness: 0.2, metalness: 0.25 }),
+  steelDark: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.75 }),
+  steelBrushed: new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.25, metalness: 0.85 }),
+  // Fast reflective glass (MeshStandardMaterial instead of heavy MeshPhysicalMaterial)
+  glass: new THREE.MeshStandardMaterial({
+    color: 0xbae6fd, transparent: true, opacity: 0.36, roughness: 0.08, metalness: 0.35
   }),
   ledWarm: new THREE.MeshStandardMaterial({
     color: 0xfffbeb, emissive: 0xf59e0b, emissiveIntensity: 1.8, roughness: 0.2
