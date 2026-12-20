@@ -1,6 +1,6 @@
 {
-  "appId": "com.altum.dreamhome3d",
-  "appName": "DreamHome 3D",
+  "appId": "com.altum.residence3d",
+  "appName": "12x40 Residence 3D",
   "webDir": "dist",
   "server": {
     "androidScheme": "https"

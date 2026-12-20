@@ -1,4 +1,4 @@
-name: Build DreamHome 3D APK
+name: Build 12x40 Residence 3D APK
 
 on:
   push:
@@ -28,10 +28,9 @@ jobs:
           npm install
           npm run build
 
-      - name: Add Capacitor Android & Lock Landscape
+      - name: Add Capacitor Android & Sync
         run: |
           npx cap add android
-          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' android/app/src/main/AndroidManifest.xml
           npx cap sync android
 
       - name: Build Debug APK
@@ -43,5 +42,5 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DreamHome-3D-APK
+          name: 12x40-Residence-3D-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
